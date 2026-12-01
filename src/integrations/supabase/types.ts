@@ -26,6 +26,7 @@ export type Database = {
           updated_at: string
           wholesale_price: number
         }
+        ComputedFields: never
         Insert: {
           barcode: string
           created_at?: string
@@ -62,6 +63,7 @@ export type Database = {
           sale_date: string
           wholesale_price: number
         }
+        ComputedFields: never
         Insert: {
           barcode?: string | null
           created_at?: string
@@ -95,6 +97,7 @@ export type Database = {
           updated_at: string
           wholesale_price: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -123,6 +126,7 @@ export type Database = {
           quantity: number
           wholesale_price: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -158,6 +162,7 @@ export type Database = {
           id: number
           start_date: string
         }
+        ComputedFields: never
         Insert: {
           base_capital?: number
           created_at?: string
@@ -180,6 +185,7 @@ export type Database = {
           note: string | null
           settlement_date: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -206,6 +212,7 @@ export type Database = {
           transfer_date: string
           wholesale_price: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -243,6 +250,7 @@ export type Database = {
           updated_at: string
           wholesale_total: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -272,6 +280,7 @@ export type Database = {
           updated_at: string
           wholesale_price_snapshot: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -310,6 +319,7 @@ export type Database = {
           sale_date: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -336,6 +346,7 @@ export type Database = {
           product_id: string
           reason: string | null
         }
+        ComputedFields: never
         Insert: {
           changed_by?: string | null
           created_at?: string
@@ -376,6 +387,7 @@ export type Database = {
           updated_at: string
           wholesale_price: number
         }
+        ComputedFields: never
         Insert: {
           barcode?: string | null
           created_at?: string
@@ -408,6 +420,7 @@ export type Database = {
           id: string
           reason: string | null
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -433,6 +446,7 @@ export type Database = {
           taken_amount: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -461,6 +475,7 @@ export type Database = {
           supplier: string | null
           wholesale_price: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -495,19 +510,20 @@ export type Database = {
           id: string
           invoice_date: string
           invoice_number: string | null
-          items: Json
+          items: NonNullable<Json>
           notes: string | null
           paid_amount: number
           supplier_name: string
           total_amount: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id: string
           invoice_date: string
           invoice_number?: string | null
-          items?: Json
+          items?: NonNullable<Json>
           notes?: string | null
           paid_amount?: number
           supplier_name: string
@@ -519,7 +535,7 @@ export type Database = {
           id?: string
           invoice_date?: string
           invoice_number?: string | null
-          items?: Json
+          items?: NonNullable<Json>
           notes?: string | null
           paid_amount?: number
           supplier_name?: string
@@ -538,6 +554,7 @@ export type Database = {
           profit_date: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -567,6 +584,7 @@ export type Database = {
           kind: string
           note: string | null
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -603,7 +621,10 @@ export type Database = {
       cig_delete_settlement: { Args: { p_id: string }; Returns: undefined }
       cig_delete_transfer: { Args: { p_id: string }; Returns: undefined }
       cig_item_remaining: { Args: { p_item_id: string }; Returns: number }
-      cig_mardooda_balance: { Args: never; Returns: number }
+      cig_mardooda_balance: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       cig_purchase: {
         Args: {
           p_item_id: string
