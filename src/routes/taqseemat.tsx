@@ -5,7 +5,11 @@ import { AppShell } from "@/components/AppShell";
 import { StatCard } from "@/components/StatCard";
 import { supabase } from "@/integrations/supabase/client";
 import { EGP, NUM, DATE_AR, todayISO } from "@/lib/format";
+<<<<<<< HEAD
 import { calculateTaqseematBalance } from "@/lib/taqseemat-balance";
+=======
+import { calculateTaqseematRemaining } from "@/lib/taqseemat-calculations";
+>>>>>>> d054bd1fe690503842f2b1e053ea9386116b8dd4
 import { Cigarette, ShoppingBasket, Wallet, Layers, Plus, Trash2, Save, ChevronRight, ChevronLeft, X, Pencil, PiggyBank, FileDown } from "lucide-react";
 import { toast } from "sonner";
 
@@ -24,12 +28,16 @@ export const Route = createFileRoute("/taqseemat")({
 type ManualSale = { id: string; sale_date: string; amount: number };
 type Withdrawal = { id: string; entry_date: string; kind: "cigarettes" | "sales"; amount: number; note: string | null };
 type CigSale = { id: string; sale_date: string; retail_total: number };
+<<<<<<< HEAD
 type ProfitW = {
   id: string;
   profit_date: string;
   taken_amount: number;
   outgoing_amount: number;
 };
+=======
+type ProfitW = { id: string; profit_date: string; amount: number; note: string | null; outgoing_amount: number };
+>>>>>>> d054bd1fe690503842f2b1e053ea9386116b8dd4
 
 async function listManualSales(): Promise<ManualSale[]> {
   const { data, error } = await supabase.from("manual_sales").select("*").order("sale_date", { ascending: false });
@@ -50,6 +58,7 @@ async function listWithdrawals(): Promise<Withdrawal[]> {
 }
 
 async function listTaqseematProfits(): Promise<ProfitW[]> {
+<<<<<<< HEAD
   const { data, error } = await (supabase as any)
     .from("taqseemat_profits")
     .select("id, profit_date, amount, outgoing_amount");
@@ -60,6 +69,11 @@ async function listTaqseematProfits(): Promise<ProfitW[]> {
     taken_amount: x.amount,
     outgoing_amount: Number(x.outgoing_amount || 0),
   }));
+=======
+  const { data, error } = await supabase.from("taqseemat_profits").select("id, profit_date, amount, note, outgoing_amount");
+  if (error) throw error;
+  return (data ?? []) as ProfitW[];
+>>>>>>> d054bd1fe690503842f2b1e053ea9386116b8dd4
 }
 
 const MONTHS_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
@@ -79,6 +93,9 @@ function shiftMonth(key: string, delta: number) {
   const d = new Date(Date.UTC(y, m - 1 + delta, 1));
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
 }
+function escapeHtml(value: string) {
+  return value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] ?? char);
+}
 
 function TaqseematPage() {
   const qc = useQueryClient();
@@ -95,6 +112,7 @@ function TaqseematPage() {
   const [month, setMonth] = useState(currentMonthKey());
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
+  const [noteDrafts, setNoteDrafts] = useState<Record<string, { kind: "" | "خرج" | "ملاحظة"; text: string; outgoingAmount: string }>>({});
 
   const manualQ = useQuery({ queryKey: ["manual-sales"], queryFn: listManualSales });
   const wQ = useQuery({ queryKey: ["taqseemat-withdrawals"], queryFn: listWithdrawals });
@@ -115,11 +133,17 @@ function TaqseematPage() {
 
   const cigByDate = useMemo(() => new Map(cigSales.map((x) => [x.sale_date, Number(x.retail_total)])), [cigSales]);
   const manualByDate = useMemo(() => new Map(manualSales.map((x) => [x.sale_date, Number(x.amount)])), [manualSales]);
+<<<<<<< HEAD
   const profitByDate = useMemo(() => new Map(profitWs.map((x) => [x.profit_date, Number(x.taken_amount)])), [profitWs]);
   const outgoingByDate = useMemo(
     () => new Map(profitWs.map((x) => [x.profit_date, Number(x.outgoing_amount || 0)])),
     [profitWs],
   );
+=======
+  const profitByDate = useMemo(() => new Map(profitWs.map((x) => [x.profit_date, Number(x.amount)])), [profitWs]);
+  const profitNotesByDate = useMemo(() => new Map(profitWs.map((x) => [x.profit_date, x.note ?? ""])), [profitWs]);
+  const outgoingByDate = useMemo(() => new Map(profitWs.map((x) => [x.profit_date, Number(x.outgoing_amount)])), [profitWs]);
+>>>>>>> d054bd1fe690503842f2b1e053ea9386116b8dd4
 
   const wByDate = useMemo(() => {
     const m = new Map<string, { cigarettes: Withdrawal[]; sales: Withdrawal[] }>();
@@ -155,6 +179,7 @@ function TaqseematPage() {
   const cigExpTotal = dates.reduce((s, d) => s + sumW(d, "cigarettes"), 0);
   const salesExpTotal = dates.reduce((s, d) => s + sumW(d, "sales"), 0);
   const outgoingTotal = dates.reduce((s, d) => s + (outgoingByDate.get(d) ?? 0), 0);
+<<<<<<< HEAD
   const daysTotal = cigRetailTotal + salesTotal + profitTotal;
   const periodBalance = calculateTaqseematBalance({
     month,
@@ -168,6 +193,45 @@ function TaqseematPage() {
   const remaining = filtering
     ? daysTotal - profitTotal - cigExpTotal - salesExpTotal + outgoingTotal
     : periodBalance.remaining;
+=======
+  const getDayNoteDraft = (date: string) => noteDrafts[date] ?? {
+    kind: profitNotesByDate.get(date) === "خرج" ? "خرج" as const : profitNotesByDate.get(date) ? "ملاحظة" as const : "" as const,
+    text: profitNotesByDate.get(date) && profitNotesByDate.get(date) !== "خرج" ? profitNotesByDate.get(date) ?? "" : "",
+    outgoingAmount: String(outgoingByDate.get(date) ?? ""),
+  };
+  const updateDayNoteDraft = (date: string, patch: Partial<(typeof noteDrafts)[string]>) => {
+    setNoteDrafts((current) => ({ ...current, [date]: { ...getDayNoteDraft(date), ...patch } }));
+  };
+  const daysTotal = cigRetailTotal + salesTotal + profitTotal;
+  const previousMonth = shiftMonth(month, -1);
+  const [previousYear, previousMonthNumber] = previousMonth.split("-").map(Number);
+  const previousMonthLastDate = new Date(Date.UTC(previousYear, previousMonthNumber, 0))
+    .toISOString()
+    .slice(0, 10);
+  const previousMonthRemaining = filtering
+    ? 0
+    : allDates
+        .filter((d) => monthKey(d) === previousMonth)
+        .reduce(
+          (total, d) =>
+            total +
+            (cigByDate.get(d) ?? 0) +
+            (manualByDate.get(d) ?? 0) -
+          sumW(d, "cigarettes") -
+          sumW(d, "sales") +
+          (outgoingByDate.get(d) ?? 0),
+          0,
+        );
+  const carryover = Math.max(0, previousMonthRemaining);
+  const remaining = calculateTaqseematRemaining({
+    daysTotal,
+    profitTotal,
+    cigarettesExpenses: cigExpTotal,
+    salesExpenses: salesExpTotal,
+    outgoingTotal,
+    carryover,
+  });
+>>>>>>> d054bd1fe690503842f2b1e053ea9386116b8dd4
   const carryoverNote =
     carryover > 0
       ? `بدأ شهر ${monthLabel(month)} بمبلغ متبقٍ من ${DATE_AR(previousMonthLastDate)}: ${EGP(carryover)}`
@@ -186,15 +250,45 @@ function TaqseematPage() {
     refresh();
   };
   const saveProfit = async (date: string, amount: number) => {
-    const { error } = await (supabase as any).from("taqseemat_profits").upsert({ profit_date: date, amount }, { onConflict: "profit_date" });
+    const { error } = await supabase.from("taqseemat_profits").upsert({
+      profit_date: date,
+      amount,
+      note: profitNotesByDate.get(date) || null,
+      outgoing_amount: outgoingByDate.get(date) ?? 0,
+    }, { onConflict: "profit_date" });
     if (error) return toast.error(error.message);
     toast.success("تم حفظ الأرباح");
     refresh();
   };
   const deleteProfit = async (date: string) => {
     if (!window.confirm("حذف أرباح هذا اليوم؟")) return;
-    const { error } = await (supabase as any).from("taqseemat_profits").delete().eq("profit_date", date);
+    const note = profitNotesByDate.get(date) ?? "";
+    const outgoingAmount = outgoingByDate.get(date) ?? 0;
+    const { error } = note || outgoingAmount > 0
+      ? await supabase.from("taqseemat_profits").update({ amount: 0 }).eq("profit_date", date)
+      : await supabase.from("taqseemat_profits").delete().eq("profit_date", date);
     if (error) return toast.error(error.message);
+    refresh();
+  };
+
+  const saveDayNote = async (date: string) => {
+    const draft = getDayNoteDraft(date);
+    const note = draft.kind === "خرج" ? "خرج" : draft.kind === "ملاحظة" ? draft.text.trim() : "";
+    const outgoingAmount = draft.kind === "خرج" ? Number(draft.outgoingAmount) : 0;
+    if (draft.kind === "ملاحظة" && !note) return toast.error("اكتب الملاحظة");
+    if (!Number.isFinite(outgoingAmount) || outgoingAmount < 0) return toast.error("اكتب مبلغاً صحيحاً");
+    const dayProfit = profitByDate.get(date) ?? 0;
+    const { error } = !note && outgoingAmount === 0 && dayProfit === 0
+      ? await supabase.from("taqseemat_profits").delete().eq("profit_date", date)
+      : await supabase.from("taqseemat_profits").upsert({
+          profit_date: date,
+          amount: dayProfit,
+          note: note || null,
+          outgoing_amount: outgoingAmount,
+        }, { onConflict: "profit_date" });
+    if (error) return toast.error(error.message);
+    toast.success("تم حفظ ملاحظة اليوم");
+    setNoteDrafts((current) => { const next = { ...current }; delete next[date]; return next; });
     refresh();
   };
   const editValue = (label: string, cur: number, fn: (n: number) => void) => {
@@ -244,7 +338,12 @@ function TaqseematPage() {
     const ops: any[] = [];
     if (ndCig !== "") ops.push(sb.from("cigarette_sales").upsert({ sale_date: ndDate, retail_total: Number(ndCig) || 0 }, { onConflict: "sale_date" }));
     if (ndSales !== "") ops.push(sb.from("manual_sales").upsert({ sale_date: ndDate, amount: Number(ndSales) || 0 }, { onConflict: "sale_date" }));
-    if (ndProfit !== "") ops.push(sb.from("taqseemat_profits").upsert({ profit_date: ndDate, amount: Number(ndProfit) || 0 }, { onConflict: "profit_date" }));
+    if (ndProfit !== "") ops.push(sb.from("taqseemat_profits").upsert({
+      profit_date: ndDate,
+      amount: Number(ndProfit) || 0,
+      note: profitNotesByDate.get(ndDate) || null,
+      outgoing_amount: outgoingByDate.get(ndDate) ?? 0,
+    }, { onConflict: "profit_date" }));
     if (!ops.length) ops.push(sb.from("manual_sales").upsert({ sale_date: ndDate, amount: 0 }, { onConflict: "sale_date" }));
     const r = await Promise.all(ops);
     const err = r.find((x: any) => x.error)?.error;
@@ -319,6 +418,8 @@ function TaqseematPage() {
         const cigRetail = cigByDate.get(d) ?? 0;
         const salesRev = manualByDate.get(d) ?? 0;
         const dayProfit = profitByDate.get(d) ?? 0;
+        const dayNote = profitNotesByDate.get(d) ?? "";
+        const outgoingAmount = outgoingByDate.get(d) ?? 0;
         const dayTotal = cigRetail + salesRev + dayProfit;
         const hasCig = cigByDate.has(d);
         const hasSales = manualByDate.has(d);
@@ -334,7 +435,7 @@ function TaqseematPage() {
           : w.sales.map((x) => `${NUM(Number(x.amount))}${x.note ? ` (${x.note})` : ""}`).join(" ، ");
 
         return `
-          <tr style="background:${idx % 2 === 0 ? "#ffffff" : "#f8fafc"};">
+          <tr style="background:${dayNote ? "#fef3c7" : idx % 2 === 0 ? "#ffffff" : "#f8fafc"};">
             <td style="padding:8px 10px; font-weight:700; border-bottom:1px solid #e2e8f0; white-space:nowrap;">${DATE_AR(d)}</td>
             <td style="padding:8px 10px; font-weight:800; border-bottom:1px solid #e2e8f0; color:#0f172a;">${EGP(dayTotal)}</td>
             <td style="padding:8px 10px; border-bottom:1px solid #e2e8f0;">${hasCig ? EGP(cigRetail) : "—"}</td>
@@ -342,6 +443,7 @@ function TaqseematPage() {
             <td style="padding:8px 10px; font-weight:700; border-bottom:1px solid #e2e8f0; color:#16a34a;">${hasProfit ? EGP(dayProfit) : "—"}</td>
             <td style="padding:8px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; color:#d97706;">${cigWStr}</td>
             <td style="padding:8px 10px; border-bottom:1px solid #e2e8f0; font-size:11px; color:#0284c7;">${salesWStr}</td>
+            <td style="padding:8px 10px; border-bottom:1px solid #e2e8f0;">${dayNote ? escapeHtml(dayNote) : "—"}${outgoingAmount > 0 ? `<br>مبلغ خرج: ${EGP(outgoingAmount)}` : ""}</td>
           </tr>
         `;
       })
@@ -455,7 +557,7 @@ function TaqseematPage() {
         <body>
           <div class="header">
             <h1>الشوره ماركت — سجل التقسيمات اليومية</h1>
-            <p>${periodText} — تاريخ الطباعة: ${todayDate}${carryoverNote ? ` — ${carryoverNote}` : ""}</p>
+          <p>${periodText} — تاريخ الطباعة: ${todayDate}${carryoverNote ? ` — ${carryoverNote}` : ""}</p>
           </div>
 
           <div class="stats-bar">
@@ -487,6 +589,10 @@ function TaqseematPage() {
               <div class="stat-title">منصرف مبيعات</div>
               <div class="stat-val" style="color:#0284c7;">${EGP(salesExpTotal)}</div>
             </div>
+            <div class="stat-box">
+              <div class="stat-title">مبالغ خرج المضافة</div>
+              <div class="stat-val">${EGP(outgoingTotal)}</div>
+            </div>
           </div>
 
           <table>
@@ -499,6 +605,7 @@ function TaqseematPage() {
                 <th>الأرباح</th>
                 <th>منصرف سجاير</th>
                 <th>منصرف مبيعات</th>
+                <th>ملاحظة / مبلغ خرج</th>
               </tr>
             </thead>
             <tbody>
@@ -513,6 +620,7 @@ function TaqseematPage() {
                 <td style="color:#16a34a;">${EGP(profitTotal)}</td>
                 <td style="color:#d97706;">${EGP(cigExpTotal)}</td>
                 <td style="color:#0284c7;">${EGP(salesExpTotal)}</td>
+                <td>${outgoingTotal > 0 ? EGP(outgoingTotal) : "—"}</td>
               </tr>
             </tfoot>
           </table>
@@ -537,15 +645,23 @@ function TaqseematPage() {
       {/* Grand total */}
       <div className="rounded-2xl bg-gradient-primary text-white p-6 shadow-elevated mb-6 text-center">
         <div className="text-sm opacity-90">
+<<<<<<< HEAD
           المتبقي = إجمالي الأيام − الأرباح − منصرفات السجاير والمبيعات + مبالغ خرج
+=======
+          المتبقي = إجمالي الأيام − الأرباح − المنصرفات + مبالغ خرج
+>>>>>>> d054bd1fe690503842f2b1e053ea9386116b8dd4
           {carryover > 0 ? " + المتبقي من الشهر السابق" : ""}
           {filtering ? " — للفترة المحددة" : ` — ${monthLabel(month)}`}
         </div>
         <div className="mt-1 text-4xl font-extrabold tracking-tight">{EGP(remaining)}</div>
         {carryoverNote && <div className="mt-2 text-sm opacity-90">{carryoverNote}</div>}
+<<<<<<< HEAD
         {outgoingTotal > 0 && (
           <div className="mt-2 text-sm opacity-90">مبالغ خرج المضافة: {EGP(outgoingTotal)}</div>
         )}
+=======
+        {outgoingTotal > 0 && <div className="mt-2 text-sm opacity-90">مبالغ خرج المضافة: {EGP(outgoingTotal)}</div>}
+>>>>>>> d054bd1fe690503842f2b1e053ea9386116b8dd4
       </div>
 
       {/* 3 boxes */}
@@ -669,16 +785,19 @@ function TaqseematPage() {
                 <th className="px-4 py-3 text-right font-bold">الأرباح</th>
                 <th className="px-4 py-3 text-right font-bold">منصرف سجاير</th>
                 <th className="px-4 py-3 text-right font-bold">منصرف مبيعات</th>
+                <th className="px-4 py-3 text-right font-bold">ملاحظة / مبلغ خرج</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {dates.length === 0 && (
-                <tr><td colSpan={7} className="px-4 py-8 text-center text-muted-foreground">لا توجد بيانات في هذه الفترة.</td></tr>
+                <tr><td colSpan={8} className="px-4 py-8 text-center text-muted-foreground">لا توجد بيانات في هذه الفترة.</td></tr>
               )}
               {dates.map((d) => {
                 const cigRetail = cigByDate.get(d) ?? 0;
                 const salesRev = manualByDate.get(d) ?? 0;
                 const dayProfit = profitByDate.get(d) ?? 0;
+                const dayNote = profitNotesByDate.get(d) ?? "";
+                const outgoingAmount = outgoingByDate.get(d) ?? 0;
                 const dayTotal = cigRetail + salesRev + dayProfit;
                 const hasCig = cigByDate.has(d);
                 const hasSales = manualByDate.has(d);
@@ -691,7 +810,7 @@ function TaqseematPage() {
                 );
                 const w = wByDate.get(d) ?? { cigarettes: [], sales: [] };
                 return (
-                  <tr key={d} className="hover:bg-muted/30">
+                  <tr key={d} className={dayNote ? "bg-warning/10 hover:bg-warning/20" : "hover:bg-muted/30"}>
                     <td className="px-4 py-3 font-bold whitespace-nowrap">{DATE_AR(d)}<button onClick={() => changeDate(d)} className="text-primary hover:opacity-70 ms-2 align-middle" aria-label="تعديل التاريخ"><Pencil className="size-3.5" /></button></td>
                     <td className="px-4 py-3 font-bold">{EGP(dayTotal)}</td>
                     <td className="px-4 py-3 whitespace-nowrap">{hasCig ? EGP(cigRetail) : "—"}{cellBtns(() => editValue("قطاعي السجاير", cigRetail, (n) => saveCig(d, n)), hasCig ? () => deleteCig(d) : undefined)}</td>
@@ -727,6 +846,29 @@ function TaqseematPage() {
                         ))}
                       </div>
                     </td>
+                    <td className="px-4 py-3 min-w-48">
+                      {(() => {
+                        const draft = getDayNoteDraft(d);
+                        return <div className="flex min-w-44 flex-col gap-2">
+                          <select
+                            value={draft.kind}
+                            onChange={(event) => updateDayNoteDraft(d, { kind: event.target.value as "" | "خرج" | "ملاحظة" })}
+                            className="h-9 rounded-lg border border-input bg-background px-2 text-xs no-print"
+                            aria-label={`ملاحظة يوم ${DATE_AR(d)}`}
+                          >
+                            <option value="">بدون ملاحظة</option>
+                            <option value="خرج">خرج</option>
+                            <option value="ملاحظة">ملاحظة أخرى</option>
+                          </select>
+                          {draft.kind === "ملاحظة" && <input value={draft.text} onChange={(event) => updateDayNoteDraft(d, { text: event.target.value })} placeholder="اكتب الملاحظة" className="h-9 rounded-lg border border-input bg-background px-2 text-xs no-print" />}
+                          {draft.kind === "خرج" && <label className="flex items-center gap-1 text-xs">المبلغ
+                            <input type="number" min="0" value={draft.outgoingAmount} onChange={(event) => updateDayNoteDraft(d, { outgoingAmount: event.target.value })} className="h-9 min-w-0 w-24 rounded-lg border border-input bg-background px-2 text-xs no-print" aria-label={`مبلغ خرج يوم ${DATE_AR(d)}`} />
+                          </label>}
+                          {dayNote && <span className="inline-flex w-fit rounded-full bg-warning/20 px-2 py-1 text-xs font-bold text-warning-foreground print-note">{dayNote}{outgoingAmount > 0 ? ` — ${EGP(outgoingAmount)}` : ""}</span>}
+                          <button onClick={() => saveDayNote(d)} className="flex w-fit items-center gap-1 rounded-md bg-primary px-2 py-1 text-xs font-bold text-primary-foreground no-print"><Save className="size-3" /> حفظ الملاحظة</button>
+                        </div>;
+                      })()}
+                    </td>
                   </tr>
                 );
               })}
@@ -734,13 +876,14 @@ function TaqseematPage() {
             {dates.length > 0 && (
               <tfoot>
                 <tr className="bg-muted/60 font-extrabold">
-                  <td className="px-4 py-3">الإجمالي</td>
+                  <td className="px-4 py-3" colSpan={2}>الإجمالي</td>
                   <td className="px-4 py-3">{EGP(daysTotal)}</td>
                   <td className="px-4 py-3">{EGP(cigRetailTotal)}</td>
                   <td className="px-4 py-3">{EGP(salesTotal)}</td>
                   <td className="px-4 py-3 text-success">{EGP(profitTotal)}</td>
                   <td className="px-4 py-3">{EGP(cigExpTotal)}</td>
                   <td className="px-4 py-3">{EGP(salesExpTotal)}</td>
+                  <td className="px-4 py-3">{EGP(outgoingTotal)}</td>
                 </tr>
               </tfoot>
             )}
