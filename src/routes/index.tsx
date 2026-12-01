@@ -6,6 +6,7 @@ import { StatCard } from "@/components/StatCard";
 import { listProducts, listPurchases, listDailySales } from "@/lib/api";
 import { supabase } from "@/integrations/supabase/client";
 import { EGP, NUM, monthRange, todayISO } from "@/lib/format";
+import { calculateTaqseematBalance } from "@/lib/taqseemat-balance";
 import {
   Boxes,
   TrendingUp,
@@ -13,9 +14,7 @@ import {
   AlertTriangle,
   CalendarDays,
   PackagePlus,
-  Receipt,
   ArrowLeft,
-  ScanBarcode,
   Layers,
   FileBarChart2,
   History,
@@ -128,9 +127,11 @@ function Dashboard() {
   const taqseematProfitsQ = useQuery({
     queryKey: ["taqseemat-profits"],
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from("taqseemat_profits").select("id, profit_date, amount");
+      const { data, error } = await (supabase as any)
+        .from("taqseemat_profits")
+        .select("profit_date, outgoing_amount");
       if (error) throw error;
-      return ((data ?? []) as any[]).map((x) => ({ id: x.id, profit_date: x.profit_date, taken_amount: x.amount }));
+      return (data ?? []) as Array<{ profit_date: string; outgoing_amount: number | null }>;
     },
   });
 
@@ -164,72 +165,20 @@ function Dashboard() {
   const netProfitTaken = totalTakenProfit - totalProfitExpenses;
 
   // Calculations: Taqseemat Remaining ("المتاح فى المحل" — كما فى صفحة التقسيمات)
-  const currentMonthPrefix = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
-  const cigByDate = useMemo(
-    () => new Map((cigSalesQ.data ?? []).map((x) => [x.sale_date, Number(x.retail_total)])),
-    [cigSalesQ.data]
-  );
-  const manualByDate = useMemo(
-    () => new Map((manualSalesQ.data ?? []).map((x) => [x.sale_date, Number(x.amount)])),
-    [manualSalesQ.data]
-  );
-  const profitByDate = useMemo(
-    () => new Map((taqseematProfitsQ.data ?? []).map((x) => [x.profit_date, Number(x.taken_amount)])),
-    [taqseematProfitsQ.data]
-  );
-
-  const wByDate = useMemo(() => {
-    const m = new Map<string, { cigarettes: any[]; sales: any[] }>();
-    for (const w of taqseematWithdrawalsQ.data ?? []) {
-      const cur = m.get(w.entry_date) ?? { cigarettes: [], sales: [] };
-      cur[w.kind].push(w);
-      m.set(w.entry_date, cur);
-    }
-    return m;
-  }, [taqseematWithdrawalsQ.data]);
-
-  const taqseematDates = useMemo(() => {
-    const set = new Set<string>([
-      ...cigByDate.keys(),
-      ...manualByDate.keys(),
-      ...wByDate.keys(),
-      ...profitByDate.keys(),
-    ]);
-    return [...set].filter((d) => d.startsWith(currentMonthPrefix));
-  }, [cigByDate, manualByDate, wByDate, profitByDate, currentMonthPrefix]);
-
-  const taqseematCigTotal = taqseematDates.reduce((s, d) => s + (cigByDate.get(d) ?? 0), 0);
-  const taqseematSalesTotal = taqseematDates.reduce((s, d) => s + (manualByDate.get(d) ?? 0), 0);
-  const taqseematProfitTotal = taqseematDates.reduce((s, d) => s + (profitByDate.get(d) ?? 0), 0);
-  const sumW = (d: string, k: "cigarettes" | "sales") =>
-    (wByDate.get(d)?.[k] ?? []).reduce((a: number, x: any) => a + Number(x.amount || 0), 0);
-  const taqseematCigExpTotal = taqseematDates.reduce((s, d) => s + sumW(d, "cigarettes"), 0);
-  const taqseematSalesExpTotal = taqseematDates.reduce((s, d) => s + sumW(d, "sales"), 0);
-  const taqseematDaysTotal = taqseematCigTotal + taqseematSalesTotal + taqseematProfitTotal;
-  const taqseematRemaining =
-    taqseematDaysTotal - taqseematProfitTotal - taqseematCigExpTotal - taqseematSalesExpTotal;
-  const previousMonthLastDate = new Date(today.getFullYear(), today.getMonth(), 0);
-  const previousMonthPrefix = `${previousMonthLastDate.getFullYear()}-${String(previousMonthLastDate.getMonth() + 1).padStart(2, "0")}`;
-  const previousMonthDates = new Set([
-    ...cigByDate.keys(),
-    ...manualByDate.keys(),
-    ...wByDate.keys(),
-    ...profitByDate.keys(),
-  ]);
-  const previousMonthRemaining = [...previousMonthDates]
-    .filter((d) => d.startsWith(previousMonthPrefix))
-    .reduce(
-      (total, d) =>
-        total +
-        (cigByDate.get(d) ?? 0) +
-        (manualByDate.get(d) ?? 0) -
-        sumW(d, "cigarettes") -
-        sumW(d, "sales"),
-      0,
-    );
-  const taqseematCarryover = Math.max(0, previousMonthRemaining);
-  const taqseematRemainingWithCarryover = taqseematRemaining + taqseematCarryover;
-  const previousMonthLastDateLabel = `${String(previousMonthLastDate.getDate()).padStart(2, "0")}/${String(previousMonthLastDate.getMonth() + 1).padStart(2, "0")}`;
+  const currentMonthPrefix = currentIso.slice(0, 7);
+  const taqseematBalance = calculateTaqseematBalance({
+    month: currentMonthPrefix,
+    cigaretteSales: cigSalesQ.data ?? [],
+    manualSales: manualSalesQ.data ?? [],
+    outgoingAmounts: taqseematProfitsQ.data ?? [],
+    withdrawals: taqseematWithdrawalsQ.data ?? [],
+  });
+  const taqseematCarryover = taqseematBalance.carryover;
+  const taqseematRemainingWithCarryover = taqseematBalance.remaining;
+  const previousMonthLastDateLabel =
+    taqseematBalance.previousMonthLastDate.slice(8, 10) +
+    "/" +
+    taqseematBalance.previousMonthLastDate.slice(5, 7);
 
   // Calculations: Today's specific performance
   const todaySales = sales.filter((s) => s.sale_date === currentIso);
@@ -332,14 +281,6 @@ function Dashboard() {
   // Core navigation modules
   const coreModules = [
     {
-      to: "/cashier",
-      label: "الكاشير ونقاط البيع",
-      desc: "تسجيل المبيعات فورياً بالباركود مع حساب الباقي وطباعة البون",
-      icon: ScanBarcode,
-      variant: "primary" as const,
-      badge: "بيع سريع",
-    },
-    {
       to: "/daily",
       label: "الجرد اليومي",
       desc: "تسجيل وحصر مبيعات الأسبوع لكل صنف ونقل الأيام بسهولة",
@@ -354,14 +295,6 @@ function Dashboard() {
       icon: PackagePlus,
       variant: "warning" as const,
       badge: `${NUM(totalIn)} قطعة`,
-    },
-    {
-      to: "/sales-purchases",
-      label: "وارد المبيعات (الجملة)",
-      desc: "تسجيل فواتير الكراتين والبلتات وسعر الشراء والقطاعي وحساب المسدد والآجل",
-      icon: Receipt,
-      variant: "info" as const,
-      badge: "كراتين وبلتات",
     },
     {
       to: "/products",
@@ -441,13 +374,6 @@ function Dashboard() {
 
             {/* Quick Action Buttons */}
             <div className="flex flex-wrap items-center gap-2.5">
-              <Link
-                to="/cashier"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-sm shadow-card hover:opacity-95 hover:shadow-elevated transition-all"
-              >
-                <ScanBarcode className="size-4" />
-                <span>فتح الكاشير</span>
-              </Link>
               <Link
                 to="/purchases"
                 className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-card border border-border text-foreground hover:bg-muted font-bold text-sm shadow-xs transition-colors"

@@ -5,6 +5,7 @@ import { AppShell } from "@/components/AppShell";
 import { StatCard } from "@/components/StatCard";
 import { supabase } from "@/integrations/supabase/client";
 import { EGP, NUM, DATE_AR, todayISO } from "@/lib/format";
+import { calculateTaqseematBalance } from "@/lib/taqseemat-balance";
 import { Cigarette, ShoppingBasket, Wallet, Layers, Plus, Trash2, Save, ChevronRight, ChevronLeft, X, Pencil, PiggyBank, FileDown } from "lucide-react";
 import { toast } from "sonner";
 
@@ -23,7 +24,12 @@ export const Route = createFileRoute("/taqseemat")({
 type ManualSale = { id: string; sale_date: string; amount: number };
 type Withdrawal = { id: string; entry_date: string; kind: "cigarettes" | "sales"; amount: number; note: string | null };
 type CigSale = { id: string; sale_date: string; retail_total: number };
-type ProfitW = { id: string; profit_date: string; taken_amount: number };
+type ProfitW = {
+  id: string;
+  profit_date: string;
+  taken_amount: number;
+  outgoing_amount: number;
+};
 
 async function listManualSales(): Promise<ManualSale[]> {
   const { data, error } = await supabase.from("manual_sales").select("*").order("sale_date", { ascending: false });
@@ -44,9 +50,16 @@ async function listWithdrawals(): Promise<Withdrawal[]> {
 }
 
 async function listTaqseematProfits(): Promise<ProfitW[]> {
-  const { data, error } = await (supabase as any).from("taqseemat_profits").select("id, profit_date, amount");
+  const { data, error } = await (supabase as any)
+    .from("taqseemat_profits")
+    .select("id, profit_date, amount, outgoing_amount");
   if (error) throw error;
-  return ((data ?? []) as any[]).map((x) => ({ id: x.id, profit_date: x.profit_date, taken_amount: x.amount }));
+  return ((data ?? []) as any[]).map((x) => ({
+    id: x.id,
+    profit_date: x.profit_date,
+    taken_amount: x.amount,
+    outgoing_amount: Number(x.outgoing_amount || 0),
+  }));
 }
 
 const MONTHS_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
@@ -103,6 +116,10 @@ function TaqseematPage() {
   const cigByDate = useMemo(() => new Map(cigSales.map((x) => [x.sale_date, Number(x.retail_total)])), [cigSales]);
   const manualByDate = useMemo(() => new Map(manualSales.map((x) => [x.sale_date, Number(x.amount)])), [manualSales]);
   const profitByDate = useMemo(() => new Map(profitWs.map((x) => [x.profit_date, Number(x.taken_amount)])), [profitWs]);
+  const outgoingByDate = useMemo(
+    () => new Map(profitWs.map((x) => [x.profit_date, Number(x.outgoing_amount || 0)])),
+    [profitWs],
+  );
 
   const wByDate = useMemo(() => {
     const m = new Map<string, { cigarettes: Withdrawal[]; sales: Withdrawal[] }>();
@@ -137,27 +154,20 @@ function TaqseematPage() {
   const sumW = (d: string, k: "cigarettes" | "sales") => (wByDate.get(d)?.[k] ?? []).reduce((a, x) => a + Number(x.amount), 0);
   const cigExpTotal = dates.reduce((s, d) => s + sumW(d, "cigarettes"), 0);
   const salesExpTotal = dates.reduce((s, d) => s + sumW(d, "sales"), 0);
+  const outgoingTotal = dates.reduce((s, d) => s + (outgoingByDate.get(d) ?? 0), 0);
   const daysTotal = cigRetailTotal + salesTotal + profitTotal;
-  const previousMonth = shiftMonth(month, -1);
-  const [previousYear, previousMonthNumber] = previousMonth.split("-").map(Number);
-  const previousMonthLastDate = new Date(Date.UTC(previousYear, previousMonthNumber, 0))
-    .toISOString()
-    .slice(0, 10);
-  const previousMonthRemaining = filtering
-    ? 0
-    : allDates
-        .filter((d) => monthKey(d) === previousMonth)
-        .reduce(
-          (total, d) =>
-            total +
-            (cigByDate.get(d) ?? 0) +
-            (manualByDate.get(d) ?? 0) -
-            sumW(d, "cigarettes") -
-            sumW(d, "sales"),
-          0,
-        );
-  const carryover = Math.max(0, previousMonthRemaining);
-  const remaining = daysTotal - profitTotal - cigExpTotal - salesExpTotal + carryover;
+  const periodBalance = calculateTaqseematBalance({
+    month,
+    cigaretteSales: cigSales,
+    manualSales,
+    outgoingAmounts: profitWs,
+    withdrawals,
+  });
+  const carryover = filtering ? 0 : periodBalance.carryover;
+  const previousMonthLastDate = periodBalance.previousMonthLastDate;
+  const remaining = filtering
+    ? daysTotal - profitTotal - cigExpTotal - salesExpTotal + outgoingTotal
+    : periodBalance.remaining;
   const carryoverNote =
     carryover > 0
       ? `بدأ شهر ${monthLabel(month)} بمبلغ متبقٍ من ${DATE_AR(previousMonthLastDate)}: ${EGP(carryover)}`
@@ -527,12 +537,15 @@ function TaqseematPage() {
       {/* Grand total */}
       <div className="rounded-2xl bg-gradient-primary text-white p-6 shadow-elevated mb-6 text-center">
         <div className="text-sm opacity-90">
-          المتبقي = إجمالي الأيام − الأرباح − منصرفات السجاير والمبيعات
+          المتبقي = إجمالي الأيام − الأرباح − منصرفات السجاير والمبيعات + مبالغ خرج
           {carryover > 0 ? " + المتبقي من الشهر السابق" : ""}
           {filtering ? " — للفترة المحددة" : ` — ${monthLabel(month)}`}
         </div>
         <div className="mt-1 text-4xl font-extrabold tracking-tight">{EGP(remaining)}</div>
         {carryoverNote && <div className="mt-2 text-sm opacity-90">{carryoverNote}</div>}
+        {outgoingTotal > 0 && (
+          <div className="mt-2 text-sm opacity-90">مبالغ خرج المضافة: {EGP(outgoingTotal)}</div>
+        )}
       </div>
 
       {/* 3 boxes */}

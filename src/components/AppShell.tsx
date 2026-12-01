@@ -5,15 +5,11 @@ import {
   CalendarRange,
   CalendarCheck2,
   PackagePlus,
-  Receipt,
-  ShoppingCart,
   Boxes,
   History,
   FileBarChart2,
   LogOut,
-  ScanBarcode,
   Layers,
-  Cigarette,
   Moon,
   Sun,
   Menu,
@@ -31,13 +27,9 @@ const nav: NavItem[] = [
   { to: "/weekly", label: "الجرد الأسبوعي", icon: CalendarRange },
   { to: "/monthly", label: "الجرد الشهري", icon: CalendarCheck2 },
   { to: "/purchases", label: "المضاف (الوارد)", icon: PackagePlus },
-  { to: "/sales-purchases", label: "وارد المبيعات", icon: Receipt },
-  { to: "/sales-tracking", label: "ما تم بيعه والأرباح", icon: ShoppingCart },
   { to: "/products", label: "الأصناف", icon: Boxes },
   { to: "/profits", label: "الأرباح", icon: FileBarChart2 },
   { to: "/taqseemat", label: "تقسيمات", icon: Layers },
-  { to: "/cigarette-warehouse", label: "مخازن السجائر", icon: Cigarette },
-  { to: "/cashier", label: "الكاشير", icon: ScanBarcode },
   { to: "/quotation", label: "بيان أسعار", icon: History },
   { to: "/price-history", label: "سجل الأسعار", icon: History },
   { to: "/reports", label: "التقارير", icon: FileBarChart2 },
@@ -140,14 +132,6 @@ export function AppShell({ children, title }: { children: ReactNode; title: stri
             </div>
 
             <div className="ms-auto flex items-center gap-2">
-              <Link
-                to="/cashier"
-                className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold shadow-sm hover:opacity-90 transition-opacity"
-              >
-                <ScanBarcode className="size-4" />
-                <span>الكاشير السريع</span>
-              </Link>
-
               <button
                 onClick={toggle}
                 className="size-9 rounded-xl border border-border/80 bg-card hover:bg-muted grid place-items-center text-muted-foreground hover:text-foreground transition-colors"
