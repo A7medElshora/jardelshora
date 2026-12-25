@@ -1,3 +1,4 @@
 - [x] Synchronize moved daily cards with all consumer-column values and destination week.
 - [x] Add per-day notes and manual «خرج» amounts to the تقسيمات ledger.
 - [ ] Redesign the dashboard after visual direction selection.
+- [ ] Add keyed main-inventory APIs and a single-day summary endpoint; keep website writes on the existing flow until secure sign-in is approved.
