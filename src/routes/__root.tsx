@@ -3,7 +3,7 @@ import "@fontsource/cairo/600.css";
 import "@fontsource/cairo/700.css";
 import "@fontsource/cairo/800.css";
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import {
   Outlet,
   Link,
@@ -15,6 +15,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 import { Toaster } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -108,7 +109,53 @@ function RootShell({ children }: { children: ReactNode }) {
 function Gate() {
   const { isAuthed } = useAuth();
   if (!isAuthed) return <LoginScreen />;
-  return <Outlet />;
+  return (
+    <>
+      <InventoryRealtimeSync />
+      <Outlet />
+    </>
+  );
+}
+
+function InventoryRealtimeSync() {
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    const tables = [
+      "daily_sales",
+      "purchases",
+      "products",
+      "price_history",
+      "cigarette_sales",
+      "manual_sales",
+      "taqseemat_profits",
+      "taqseemat_withdrawals",
+      "profit_withdrawals",
+      "profit_expenses",
+    ];
+    let channel = supabase.channel("inventory-pages-sync");
+    for (const table of tables) {
+      channel = channel.on(
+        "postgres_changes",
+        { event: "*", schema: "public", table },
+        () => {
+          void queryClient.invalidateQueries();
+        },
+      );
+    }
+
+    channel.subscribe((status) => {
+      if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+        console.error(`[Inventory sync] Realtime subscription failed: ${status}`);
+      }
+    });
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [queryClient]);
+
+  return null;
 }
 
 function RootComponent() {

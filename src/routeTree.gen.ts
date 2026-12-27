@@ -27,7 +27,11 @@ import { Route as WeeklyRouteImport } from './routes/weekly'
 import { Route as ApiPublicCashierProductsRouteImport } from './routes/api/public/cashier/products'
 import { Route as ApiPublicCashierReportRouteImport } from './routes/api/public/cashier/report'
 import { Route as ApiPublicCashierScanRouteImport } from './routes/api/public/cashier/scan'
+import { Route as ApiPublicInventoryResourceRouteImport } from './routes/api/public/inventory/$resource'
+import { Route as ApiPublicInventoryDayRouteImport } from './routes/api/public/inventory/day'
+import { Route as ApiPublicInventoryMoveDayRouteImport } from './routes/api/public/inventory/move-day'
 import { Route as ApiPublicCashierProductsIdRouteImport } from './routes/api/public/cashier/products.$id'
+import { Route as ApiPublicInventoryResourceIdRouteImport } from './routes/api/public/inventory/$resource.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -120,11 +124,34 @@ const ApiPublicCashierScanRoute = ApiPublicCashierScanRouteImport.update({
   path: '/api/public/cashier/scan',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicInventoryResourceRoute =
+  ApiPublicInventoryResourceRouteImport.update({
+    id: '/api/public/inventory/$resource',
+    path: '/api/public/inventory/$resource',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicInventoryDayRoute = ApiPublicInventoryDayRouteImport.update({
+  id: '/api/public/inventory/day',
+  path: '/api/public/inventory/day',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicInventoryMoveDayRoute =
+  ApiPublicInventoryMoveDayRouteImport.update({
+    id: '/api/public/inventory/move-day',
+    path: '/api/public/inventory/move-day',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicCashierProductsIdRoute =
   ApiPublicCashierProductsIdRouteImport.update({
     id: '/$id',
     path: '/$id',
     getParentRoute: () => ApiPublicCashierProductsRoute,
+  } as any)
+const ApiPublicInventoryResourceIdRoute =
+  ApiPublicInventoryResourceIdRouteImport.update({
+    id: '/$id',
+    path: '/$id',
+    getParentRoute: () => ApiPublicInventoryResourceRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -146,7 +173,11 @@ export interface FileRoutesByFullPath {
   '/api/public/cashier/products': typeof ApiPublicCashierProductsRouteWithChildren
   '/api/public/cashier/report': typeof ApiPublicCashierReportRoute
   '/api/public/cashier/scan': typeof ApiPublicCashierScanRoute
+  '/api/public/inventory/$resource': typeof ApiPublicInventoryResourceRouteWithChildren
+  '/api/public/inventory/day': typeof ApiPublicInventoryDayRoute
+  '/api/public/inventory/move-day': typeof ApiPublicInventoryMoveDayRoute
   '/api/public/cashier/products/$id': typeof ApiPublicCashierProductsIdRoute
+  '/api/public/inventory/$resource/$id': typeof ApiPublicInventoryResourceIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -167,7 +198,11 @@ export interface FileRoutesByTo {
   '/api/public/cashier/products': typeof ApiPublicCashierProductsRouteWithChildren
   '/api/public/cashier/report': typeof ApiPublicCashierReportRoute
   '/api/public/cashier/scan': typeof ApiPublicCashierScanRoute
+  '/api/public/inventory/$resource': typeof ApiPublicInventoryResourceRouteWithChildren
+  '/api/public/inventory/day': typeof ApiPublicInventoryDayRoute
+  '/api/public/inventory/move-day': typeof ApiPublicInventoryMoveDayRoute
   '/api/public/cashier/products/$id': typeof ApiPublicCashierProductsIdRoute
+  '/api/public/inventory/$resource/$id': typeof ApiPublicInventoryResourceIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -189,7 +224,11 @@ export interface FileRoutesById {
   '/api/public/cashier/products': typeof ApiPublicCashierProductsRouteWithChildren
   '/api/public/cashier/report': typeof ApiPublicCashierReportRoute
   '/api/public/cashier/scan': typeof ApiPublicCashierScanRoute
+  '/api/public/inventory/$resource': typeof ApiPublicInventoryResourceRouteWithChildren
+  '/api/public/inventory/day': typeof ApiPublicInventoryDayRoute
+  '/api/public/inventory/move-day': typeof ApiPublicInventoryMoveDayRoute
   '/api/public/cashier/products/$id': typeof ApiPublicCashierProductsIdRoute
+  '/api/public/inventory/$resource/$id': typeof ApiPublicInventoryResourceIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -212,7 +251,11 @@ export interface FileRouteTypes {
     | '/api/public/cashier/products'
     | '/api/public/cashier/report'
     | '/api/public/cashier/scan'
+    | '/api/public/inventory/$resource'
+    | '/api/public/inventory/day'
+    | '/api/public/inventory/move-day'
     | '/api/public/cashier/products/$id'
+    | '/api/public/inventory/$resource/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -233,7 +276,11 @@ export interface FileRouteTypes {
     | '/api/public/cashier/products'
     | '/api/public/cashier/report'
     | '/api/public/cashier/scan'
+    | '/api/public/inventory/$resource'
+    | '/api/public/inventory/day'
+    | '/api/public/inventory/move-day'
     | '/api/public/cashier/products/$id'
+    | '/api/public/inventory/$resource/$id'
   id:
     | '__root__'
     | '/'
@@ -254,7 +301,11 @@ export interface FileRouteTypes {
     | '/api/public/cashier/products'
     | '/api/public/cashier/report'
     | '/api/public/cashier/scan'
+    | '/api/public/inventory/$resource'
+    | '/api/public/inventory/day'
+    | '/api/public/inventory/move-day'
     | '/api/public/cashier/products/$id'
+    | '/api/public/inventory/$resource/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -276,6 +327,9 @@ export interface RootRouteChildren {
   ApiPublicCashierProductsRoute: typeof ApiPublicCashierProductsRouteWithChildren
   ApiPublicCashierReportRoute: typeof ApiPublicCashierReportRoute
   ApiPublicCashierScanRoute: typeof ApiPublicCashierScanRoute
+  ApiPublicInventoryResourceRoute: typeof ApiPublicInventoryResourceRouteWithChildren
+  ApiPublicInventoryDayRoute: typeof ApiPublicInventoryDayRoute
+  ApiPublicInventoryMoveDayRoute: typeof ApiPublicInventoryMoveDayRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -406,12 +460,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCashierScanRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/inventory/$resource': {
+      id: '/api/public/inventory/$resource'
+      path: '/api/public/inventory/$resource'
+      fullPath: '/api/public/inventory/$resource'
+      preLoaderRoute: typeof ApiPublicInventoryResourceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/inventory/day': {
+      id: '/api/public/inventory/day'
+      path: '/api/public/inventory/day'
+      fullPath: '/api/public/inventory/day'
+      preLoaderRoute: typeof ApiPublicInventoryDayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/inventory/move-day': {
+      id: '/api/public/inventory/move-day'
+      path: '/api/public/inventory/move-day'
+      fullPath: '/api/public/inventory/move-day'
+      preLoaderRoute: typeof ApiPublicInventoryMoveDayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/cashier/products/$id': {
       id: '/api/public/cashier/products/$id'
       path: '/$id'
       fullPath: '/api/public/cashier/products/$id'
       preLoaderRoute: typeof ApiPublicCashierProductsIdRouteImport
       parentRoute: typeof ApiPublicCashierProductsRoute
+    }
+    '/api/public/inventory/$resource/$id': {
+      id: '/api/public/inventory/$resource/$id'
+      path: '/$id'
+      fullPath: '/api/public/inventory/$resource/$id'
+      preLoaderRoute: typeof ApiPublicInventoryResourceIdRouteImport
+      parentRoute: typeof ApiPublicInventoryResourceRoute
     }
   }
 }
@@ -428,6 +510,20 @@ const ApiPublicCashierProductsRouteChildren: ApiPublicCashierProductsRouteChildr
 const ApiPublicCashierProductsRouteWithChildren =
   ApiPublicCashierProductsRoute._addFileChildren(
     ApiPublicCashierProductsRouteChildren,
+  )
+
+interface ApiPublicInventoryResourceRouteChildren {
+  ApiPublicInventoryResourceIdRoute: typeof ApiPublicInventoryResourceIdRoute
+}
+
+const ApiPublicInventoryResourceRouteChildren: ApiPublicInventoryResourceRouteChildren =
+  {
+    ApiPublicInventoryResourceIdRoute: ApiPublicInventoryResourceIdRoute,
+  }
+
+const ApiPublicInventoryResourceRouteWithChildren =
+  ApiPublicInventoryResourceRoute._addFileChildren(
+    ApiPublicInventoryResourceRouteChildren,
   )
 
 const rootRouteChildren: RootRouteChildren = {
@@ -449,6 +545,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicCashierProductsRoute: ApiPublicCashierProductsRouteWithChildren,
   ApiPublicCashierReportRoute: ApiPublicCashierReportRoute,
   ApiPublicCashierScanRoute: ApiPublicCashierScanRoute,
+  ApiPublicInventoryResourceRoute: ApiPublicInventoryResourceRouteWithChildren,
+  ApiPublicInventoryDayRoute: ApiPublicInventoryDayRoute,
+  ApiPublicInventoryMoveDayRoute: ApiPublicInventoryMoveDayRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
