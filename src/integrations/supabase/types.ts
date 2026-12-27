@@ -14,6 +14,167 @@ export type Database = {
   }
   public: {
     Tables: {
+      obligations: {
+        Row: {
+          aliases: string[]
+          created_at: string
+          frequency: "daily" | "monthly"
+          id: string
+          name: string
+          target_amount: number
+          updated_at: string
+        }
+        Insert: {
+          aliases?: string[]
+          created_at?: string
+          frequency: "daily" | "monthly"
+          id?: string
+          name: string
+          target_amount: number
+          updated_at?: string
+        }
+        Update: {
+          aliases?: string[]
+          created_at?: string
+          frequency?: "daily" | "monthly"
+          id?: string
+          name?: string
+          target_amount?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      debts: {
+        Row: {
+          creditor_name: string
+          created_at: string
+          id: string
+          note: string | null
+          updated_at: string
+        }
+        Insert: {
+          creditor_name: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          updated_at?: string
+        }
+        Update: {
+          creditor_name?: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      debt_item_catalog: {
+        Row: {
+          created_at: string
+          item_name: string
+          last_unit_price: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          item_name: string
+          last_unit_price?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          item_name?: string
+          last_unit_price?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      debt_items: {
+        Row: {
+          created_at: string
+          debt_id: string
+          entry_date: string
+          id: string
+          item_name: string
+          note: string | null
+          quantity: number
+          total_amount: number
+          unit_price: number
+        }
+        Insert: {
+          created_at?: string
+          debt_id: string
+          entry_date?: string
+          id?: string
+          item_name: string
+          note?: string | null
+          quantity: number
+          total_amount?: never
+          unit_price: number
+        }
+        Update: {
+          created_at?: string
+          debt_id?: string
+          entry_date?: string
+          id?: string
+          item_name?: string
+          note?: string | null
+          quantity?: number
+          total_amount?: never
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "debt_items_debt_id_fkey"
+            columns: ["debt_id"]
+            isOneToOne: false
+            referencedRelation: "debts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "debt_items_item_name_fkey"
+            columns: ["item_name"]
+            isOneToOne: false
+            referencedRelation: "debt_item_catalog"
+            referencedColumns: ["item_name"]
+          },
+        ]
+      }
+      debt_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          debt_id: string
+          id: string
+          note: string | null
+          payment_date: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          debt_id: string
+          id?: string
+          note?: string | null
+          payment_date?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          debt_id?: string
+          id?: string
+          note?: string | null
+          payment_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "debt_payments_debt_id_fkey"
+            columns: ["debt_id"]
+            isOneToOne: false
+            referencedRelation: "debts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cashier_products: {
         Row: {
           barcode: string
@@ -608,6 +769,26 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      inventory_add_debt_item: {
+        Args: {
+          p_debt_id: string
+          p_entry_date: string
+          p_item_name: string
+          p_note: string | null
+          p_quantity: number
+          p_unit_price: number
+        }
+        Returns: Json
+      }
+      inventory_add_debt_payment: {
+        Args: {
+          p_amount: number
+          p_debt_id: string
+          p_note: string | null
+          p_payment_date: string
+        }
+        Returns: Json
+      }
       cig_add_item: {
         Args: { p_name: string; p_quantity: number; p_wholesale_price: number }
         Returns: string

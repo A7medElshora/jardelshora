@@ -13,7 +13,9 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CashierRouteImport } from './routes/cashier'
 import { Route as CigaretteWarehouseRouteImport } from './routes/cigarette-warehouse'
 import { Route as DailyRouteImport } from './routes/daily'
+import { Route as DebtsRouteImport } from './routes/debts'
 import { Route as MonthlyRouteImport } from './routes/monthly'
+import { Route as ObligationsRouteImport } from './routes/obligations'
 import { Route as PriceHistoryRouteImport } from './routes/price-history'
 import { Route as ProductsRouteImport } from './routes/products'
 import { Route as ProfitsRouteImport } from './routes/profits'
@@ -24,14 +26,22 @@ import { Route as SalesPurchasesRouteImport } from './routes/sales-purchases'
 import { Route as SalesTrackingRouteImport } from './routes/sales-tracking'
 import { Route as TaqseematRouteImport } from './routes/taqseemat'
 import { Route as WeeklyRouteImport } from './routes/weekly'
+import { Route as ApiPublicDebtsRouteImport } from './routes/api/public/debts'
+import { Route as ApiPublicObligationsRouteImport } from './routes/api/public/obligations'
 import { Route as ApiPublicCashierProductsRouteImport } from './routes/api/public/cashier/products'
 import { Route as ApiPublicCashierReportRouteImport } from './routes/api/public/cashier/report'
 import { Route as ApiPublicCashierScanRouteImport } from './routes/api/public/cashier/scan'
+import { Route as ApiPublicDebtsIdRouteImport } from './routes/api/public/debts.$id'
+import { Route as ApiPublicDebtsCatalogRouteImport } from './routes/api/public/debts.catalog'
 import { Route as ApiPublicInventoryResourceRouteImport } from './routes/api/public/inventory/$resource'
 import { Route as ApiPublicInventoryDayRouteImport } from './routes/api/public/inventory/day'
 import { Route as ApiPublicInventoryMoveDayRouteImport } from './routes/api/public/inventory/move-day'
+import { Route as ApiPublicObligationsIdRouteImport } from './routes/api/public/obligations.$id'
+import { Route as ApiPublicObligationsReportRouteImport } from './routes/api/public/obligations.report'
 import { Route as ApiPublicCashierProductsIdRouteImport } from './routes/api/public/cashier/products.$id'
+import { Route as ApiPublicDebtsIdSectionRouteImport } from './routes/api/public/debts.$id.$section'
 import { Route as ApiPublicInventoryResourceIdRouteImport } from './routes/api/public/inventory/$resource.$id'
+import { Route as ApiPublicDebtsIdSectionRecordIdRouteImport } from './routes/api/public/debts.$id.$section.$recordId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -53,9 +63,19 @@ const DailyRoute = DailyRouteImport.update({
   path: '/daily',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DebtsRoute = DebtsRouteImport.update({
+  id: '/debts',
+  path: '/debts',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MonthlyRoute = MonthlyRouteImport.update({
   id: '/monthly',
   path: '/monthly',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ObligationsRoute = ObligationsRouteImport.update({
+  id: '/obligations',
+  path: '/obligations',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PriceHistoryRoute = PriceHistoryRouteImport.update({
@@ -108,6 +128,16 @@ const WeeklyRoute = WeeklyRouteImport.update({
   path: '/weekly',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicDebtsRoute = ApiPublicDebtsRouteImport.update({
+  id: '/api/public/debts',
+  path: '/api/public/debts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicObligationsRoute = ApiPublicObligationsRouteImport.update({
+  id: '/api/public/obligations',
+  path: '/api/public/obligations',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicCashierProductsRoute =
   ApiPublicCashierProductsRouteImport.update({
     id: '/api/public/cashier/products',
@@ -123,6 +153,16 @@ const ApiPublicCashierScanRoute = ApiPublicCashierScanRouteImport.update({
   id: '/api/public/cashier/scan',
   path: '/api/public/cashier/scan',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicDebtsIdRoute = ApiPublicDebtsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicDebtsRoute,
+} as any)
+const ApiPublicDebtsCatalogRoute = ApiPublicDebtsCatalogRouteImport.update({
+  id: '/catalog',
+  path: '/catalog',
+  getParentRoute: () => ApiPublicDebtsRoute,
 } as any)
 const ApiPublicInventoryResourceRoute =
   ApiPublicInventoryResourceRouteImport.update({
@@ -141,17 +181,39 @@ const ApiPublicInventoryMoveDayRoute =
     path: '/api/public/inventory/move-day',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicObligationsIdRoute = ApiPublicObligationsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicObligationsRoute,
+} as any)
+const ApiPublicObligationsReportRoute =
+  ApiPublicObligationsReportRouteImport.update({
+    id: '/report',
+    path: '/report',
+    getParentRoute: () => ApiPublicObligationsRoute,
+  } as any)
 const ApiPublicCashierProductsIdRoute =
   ApiPublicCashierProductsIdRouteImport.update({
     id: '/$id',
     path: '/$id',
     getParentRoute: () => ApiPublicCashierProductsRoute,
   } as any)
+const ApiPublicDebtsIdSectionRoute = ApiPublicDebtsIdSectionRouteImport.update({
+  id: '/$section',
+  path: '/$section',
+  getParentRoute: () => ApiPublicDebtsIdRoute,
+} as any)
 const ApiPublicInventoryResourceIdRoute =
   ApiPublicInventoryResourceIdRouteImport.update({
     id: '/$id',
     path: '/$id',
     getParentRoute: () => ApiPublicInventoryResourceRoute,
+  } as any)
+const ApiPublicDebtsIdSectionRecordIdRoute =
+  ApiPublicDebtsIdSectionRecordIdRouteImport.update({
+    id: '/$recordId',
+    path: '/$recordId',
+    getParentRoute: () => ApiPublicDebtsIdSectionRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -159,7 +221,9 @@ export interface FileRoutesByFullPath {
   '/cashier': typeof CashierRoute
   '/cigarette-warehouse': typeof CigaretteWarehouseRoute
   '/daily': typeof DailyRoute
+  '/debts': typeof DebtsRoute
   '/monthly': typeof MonthlyRoute
+  '/obligations': typeof ObligationsRoute
   '/price-history': typeof PriceHistoryRoute
   '/products': typeof ProductsRoute
   '/profits': typeof ProfitsRoute
@@ -170,21 +234,31 @@ export interface FileRoutesByFullPath {
   '/sales-tracking': typeof SalesTrackingRoute
   '/taqseemat': typeof TaqseematRoute
   '/weekly': typeof WeeklyRoute
+  '/api/public/debts': typeof ApiPublicDebtsRouteWithChildren
+  '/api/public/obligations': typeof ApiPublicObligationsRouteWithChildren
   '/api/public/cashier/products': typeof ApiPublicCashierProductsRouteWithChildren
   '/api/public/cashier/report': typeof ApiPublicCashierReportRoute
   '/api/public/cashier/scan': typeof ApiPublicCashierScanRoute
+  '/api/public/debts/$id': typeof ApiPublicDebtsIdRouteWithChildren
+  '/api/public/debts/catalog': typeof ApiPublicDebtsCatalogRoute
   '/api/public/inventory/$resource': typeof ApiPublicInventoryResourceRouteWithChildren
   '/api/public/inventory/day': typeof ApiPublicInventoryDayRoute
   '/api/public/inventory/move-day': typeof ApiPublicInventoryMoveDayRoute
+  '/api/public/obligations/$id': typeof ApiPublicObligationsIdRoute
+  '/api/public/obligations/report': typeof ApiPublicObligationsReportRoute
   '/api/public/cashier/products/$id': typeof ApiPublicCashierProductsIdRoute
+  '/api/public/debts/$id/$section': typeof ApiPublicDebtsIdSectionRouteWithChildren
   '/api/public/inventory/$resource/$id': typeof ApiPublicInventoryResourceIdRoute
+  '/api/public/debts/$id/$section/$recordId': typeof ApiPublicDebtsIdSectionRecordIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/cashier': typeof CashierRoute
   '/cigarette-warehouse': typeof CigaretteWarehouseRoute
   '/daily': typeof DailyRoute
+  '/debts': typeof DebtsRoute
   '/monthly': typeof MonthlyRoute
+  '/obligations': typeof ObligationsRoute
   '/price-history': typeof PriceHistoryRoute
   '/products': typeof ProductsRoute
   '/profits': typeof ProfitsRoute
@@ -195,14 +269,22 @@ export interface FileRoutesByTo {
   '/sales-tracking': typeof SalesTrackingRoute
   '/taqseemat': typeof TaqseematRoute
   '/weekly': typeof WeeklyRoute
+  '/api/public/debts': typeof ApiPublicDebtsRouteWithChildren
+  '/api/public/obligations': typeof ApiPublicObligationsRouteWithChildren
   '/api/public/cashier/products': typeof ApiPublicCashierProductsRouteWithChildren
   '/api/public/cashier/report': typeof ApiPublicCashierReportRoute
   '/api/public/cashier/scan': typeof ApiPublicCashierScanRoute
+  '/api/public/debts/$id': typeof ApiPublicDebtsIdRouteWithChildren
+  '/api/public/debts/catalog': typeof ApiPublicDebtsCatalogRoute
   '/api/public/inventory/$resource': typeof ApiPublicInventoryResourceRouteWithChildren
   '/api/public/inventory/day': typeof ApiPublicInventoryDayRoute
   '/api/public/inventory/move-day': typeof ApiPublicInventoryMoveDayRoute
+  '/api/public/obligations/$id': typeof ApiPublicObligationsIdRoute
+  '/api/public/obligations/report': typeof ApiPublicObligationsReportRoute
   '/api/public/cashier/products/$id': typeof ApiPublicCashierProductsIdRoute
+  '/api/public/debts/$id/$section': typeof ApiPublicDebtsIdSectionRouteWithChildren
   '/api/public/inventory/$resource/$id': typeof ApiPublicInventoryResourceIdRoute
+  '/api/public/debts/$id/$section/$recordId': typeof ApiPublicDebtsIdSectionRecordIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -210,7 +292,9 @@ export interface FileRoutesById {
   '/cashier': typeof CashierRoute
   '/cigarette-warehouse': typeof CigaretteWarehouseRoute
   '/daily': typeof DailyRoute
+  '/debts': typeof DebtsRoute
   '/monthly': typeof MonthlyRoute
+  '/obligations': typeof ObligationsRoute
   '/price-history': typeof PriceHistoryRoute
   '/products': typeof ProductsRoute
   '/profits': typeof ProfitsRoute
@@ -221,14 +305,22 @@ export interface FileRoutesById {
   '/sales-tracking': typeof SalesTrackingRoute
   '/taqseemat': typeof TaqseematRoute
   '/weekly': typeof WeeklyRoute
+  '/api/public/debts': typeof ApiPublicDebtsRouteWithChildren
+  '/api/public/obligations': typeof ApiPublicObligationsRouteWithChildren
   '/api/public/cashier/products': typeof ApiPublicCashierProductsRouteWithChildren
   '/api/public/cashier/report': typeof ApiPublicCashierReportRoute
   '/api/public/cashier/scan': typeof ApiPublicCashierScanRoute
+  '/api/public/debts/$id': typeof ApiPublicDebtsIdRouteWithChildren
+  '/api/public/debts/catalog': typeof ApiPublicDebtsCatalogRoute
   '/api/public/inventory/$resource': typeof ApiPublicInventoryResourceRouteWithChildren
   '/api/public/inventory/day': typeof ApiPublicInventoryDayRoute
   '/api/public/inventory/move-day': typeof ApiPublicInventoryMoveDayRoute
+  '/api/public/obligations/$id': typeof ApiPublicObligationsIdRoute
+  '/api/public/obligations/report': typeof ApiPublicObligationsReportRoute
   '/api/public/cashier/products/$id': typeof ApiPublicCashierProductsIdRoute
+  '/api/public/debts/$id/$section': typeof ApiPublicDebtsIdSectionRouteWithChildren
   '/api/public/inventory/$resource/$id': typeof ApiPublicInventoryResourceIdRoute
+  '/api/public/debts/$id/$section/$recordId': typeof ApiPublicDebtsIdSectionRecordIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -237,7 +329,9 @@ export interface FileRouteTypes {
     | '/cashier'
     | '/cigarette-warehouse'
     | '/daily'
+    | '/debts'
     | '/monthly'
+    | '/obligations'
     | '/price-history'
     | '/products'
     | '/profits'
@@ -248,21 +342,31 @@ export interface FileRouteTypes {
     | '/sales-tracking'
     | '/taqseemat'
     | '/weekly'
+    | '/api/public/debts'
+    | '/api/public/obligations'
     | '/api/public/cashier/products'
     | '/api/public/cashier/report'
     | '/api/public/cashier/scan'
+    | '/api/public/debts/$id'
+    | '/api/public/debts/catalog'
     | '/api/public/inventory/$resource'
     | '/api/public/inventory/day'
     | '/api/public/inventory/move-day'
+    | '/api/public/obligations/$id'
+    | '/api/public/obligations/report'
     | '/api/public/cashier/products/$id'
+    | '/api/public/debts/$id/$section'
     | '/api/public/inventory/$resource/$id'
+    | '/api/public/debts/$id/$section/$recordId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/cashier'
     | '/cigarette-warehouse'
     | '/daily'
+    | '/debts'
     | '/monthly'
+    | '/obligations'
     | '/price-history'
     | '/products'
     | '/profits'
@@ -273,21 +377,31 @@ export interface FileRouteTypes {
     | '/sales-tracking'
     | '/taqseemat'
     | '/weekly'
+    | '/api/public/debts'
+    | '/api/public/obligations'
     | '/api/public/cashier/products'
     | '/api/public/cashier/report'
     | '/api/public/cashier/scan'
+    | '/api/public/debts/$id'
+    | '/api/public/debts/catalog'
     | '/api/public/inventory/$resource'
     | '/api/public/inventory/day'
     | '/api/public/inventory/move-day'
+    | '/api/public/obligations/$id'
+    | '/api/public/obligations/report'
     | '/api/public/cashier/products/$id'
+    | '/api/public/debts/$id/$section'
     | '/api/public/inventory/$resource/$id'
+    | '/api/public/debts/$id/$section/$recordId'
   id:
     | '__root__'
     | '/'
     | '/cashier'
     | '/cigarette-warehouse'
     | '/daily'
+    | '/debts'
     | '/monthly'
+    | '/obligations'
     | '/price-history'
     | '/products'
     | '/profits'
@@ -298,14 +412,22 @@ export interface FileRouteTypes {
     | '/sales-tracking'
     | '/taqseemat'
     | '/weekly'
+    | '/api/public/debts'
+    | '/api/public/obligations'
     | '/api/public/cashier/products'
     | '/api/public/cashier/report'
     | '/api/public/cashier/scan'
+    | '/api/public/debts/$id'
+    | '/api/public/debts/catalog'
     | '/api/public/inventory/$resource'
     | '/api/public/inventory/day'
     | '/api/public/inventory/move-day'
+    | '/api/public/obligations/$id'
+    | '/api/public/obligations/report'
     | '/api/public/cashier/products/$id'
+    | '/api/public/debts/$id/$section'
     | '/api/public/inventory/$resource/$id'
+    | '/api/public/debts/$id/$section/$recordId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -313,7 +435,9 @@ export interface RootRouteChildren {
   CashierRoute: typeof CashierRoute
   CigaretteWarehouseRoute: typeof CigaretteWarehouseRoute
   DailyRoute: typeof DailyRoute
+  DebtsRoute: typeof DebtsRoute
   MonthlyRoute: typeof MonthlyRoute
+  ObligationsRoute: typeof ObligationsRoute
   PriceHistoryRoute: typeof PriceHistoryRoute
   ProductsRoute: typeof ProductsRoute
   ProfitsRoute: typeof ProfitsRoute
@@ -324,6 +448,8 @@ export interface RootRouteChildren {
   SalesTrackingRoute: typeof SalesTrackingRoute
   TaqseematRoute: typeof TaqseematRoute
   WeeklyRoute: typeof WeeklyRoute
+  ApiPublicDebtsRoute: typeof ApiPublicDebtsRouteWithChildren
+  ApiPublicObligationsRoute: typeof ApiPublicObligationsRouteWithChildren
   ApiPublicCashierProductsRoute: typeof ApiPublicCashierProductsRouteWithChildren
   ApiPublicCashierReportRoute: typeof ApiPublicCashierReportRoute
   ApiPublicCashierScanRoute: typeof ApiPublicCashierScanRoute
@@ -362,11 +488,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DailyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/debts': {
+      id: '/debts'
+      path: '/debts'
+      fullPath: '/debts'
+      preLoaderRoute: typeof DebtsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/monthly': {
       id: '/monthly'
       path: '/monthly'
       fullPath: '/monthly'
       preLoaderRoute: typeof MonthlyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/obligations': {
+      id: '/obligations'
+      path: '/obligations'
+      fullPath: '/obligations'
+      preLoaderRoute: typeof ObligationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/price-history': {
@@ -439,6 +579,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WeeklyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/debts': {
+      id: '/api/public/debts'
+      path: '/api/public/debts'
+      fullPath: '/api/public/debts'
+      preLoaderRoute: typeof ApiPublicDebtsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/obligations': {
+      id: '/api/public/obligations'
+      path: '/api/public/obligations'
+      fullPath: '/api/public/obligations'
+      preLoaderRoute: typeof ApiPublicObligationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/cashier/products': {
       id: '/api/public/cashier/products'
       path: '/api/public/cashier/products'
@@ -459,6 +613,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/public/cashier/scan'
       preLoaderRoute: typeof ApiPublicCashierScanRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/public/debts/$id': {
+      id: '/api/public/debts/$id'
+      path: '/$id'
+      fullPath: '/api/public/debts/$id'
+      preLoaderRoute: typeof ApiPublicDebtsIdRouteImport
+      parentRoute: typeof ApiPublicDebtsRoute
+    }
+    '/api/public/debts/catalog': {
+      id: '/api/public/debts/catalog'
+      path: '/catalog'
+      fullPath: '/api/public/debts/catalog'
+      preLoaderRoute: typeof ApiPublicDebtsCatalogRouteImport
+      parentRoute: typeof ApiPublicDebtsRoute
     }
     '/api/public/inventory/$resource': {
       id: '/api/public/inventory/$resource'
@@ -481,12 +649,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicInventoryMoveDayRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/obligations/$id': {
+      id: '/api/public/obligations/$id'
+      path: '/$id'
+      fullPath: '/api/public/obligations/$id'
+      preLoaderRoute: typeof ApiPublicObligationsIdRouteImport
+      parentRoute: typeof ApiPublicObligationsRoute
+    }
+    '/api/public/obligations/report': {
+      id: '/api/public/obligations/report'
+      path: '/report'
+      fullPath: '/api/public/obligations/report'
+      preLoaderRoute: typeof ApiPublicObligationsReportRouteImport
+      parentRoute: typeof ApiPublicObligationsRoute
+    }
     '/api/public/cashier/products/$id': {
       id: '/api/public/cashier/products/$id'
       path: '/$id'
       fullPath: '/api/public/cashier/products/$id'
       preLoaderRoute: typeof ApiPublicCashierProductsIdRouteImport
       parentRoute: typeof ApiPublicCashierProductsRoute
+    }
+    '/api/public/debts/$id/$section': {
+      id: '/api/public/debts/$id/$section'
+      path: '/$section'
+      fullPath: '/api/public/debts/$id/$section'
+      preLoaderRoute: typeof ApiPublicDebtsIdSectionRouteImport
+      parentRoute: typeof ApiPublicDebtsIdRoute
     }
     '/api/public/inventory/$resource/$id': {
       id: '/api/public/inventory/$resource/$id'
@@ -495,8 +684,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicInventoryResourceIdRouteImport
       parentRoute: typeof ApiPublicInventoryResourceRoute
     }
+    '/api/public/debts/$id/$section/$recordId': {
+      id: '/api/public/debts/$id/$section/$recordId'
+      path: '/$recordId'
+      fullPath: '/api/public/debts/$id/$section/$recordId'
+      preLoaderRoute: typeof ApiPublicDebtsIdSectionRecordIdRouteImport
+      parentRoute: typeof ApiPublicDebtsIdSectionRoute
+    }
   }
 }
+
+interface ApiPublicDebtsIdSectionRouteChildren {
+  ApiPublicDebtsIdSectionRecordIdRoute: typeof ApiPublicDebtsIdSectionRecordIdRoute
+}
+
+const ApiPublicDebtsIdSectionRouteChildren: ApiPublicDebtsIdSectionRouteChildren =
+  {
+    ApiPublicDebtsIdSectionRecordIdRoute: ApiPublicDebtsIdSectionRecordIdRoute,
+  }
+
+const ApiPublicDebtsIdSectionRouteWithChildren =
+  ApiPublicDebtsIdSectionRoute._addFileChildren(
+    ApiPublicDebtsIdSectionRouteChildren,
+  )
+
+interface ApiPublicDebtsIdRouteChildren {
+  ApiPublicDebtsIdSectionRoute: typeof ApiPublicDebtsIdSectionRouteWithChildren
+}
+
+const ApiPublicDebtsIdRouteChildren: ApiPublicDebtsIdRouteChildren = {
+  ApiPublicDebtsIdSectionRoute: ApiPublicDebtsIdSectionRouteWithChildren,
+}
+
+const ApiPublicDebtsIdRouteWithChildren =
+  ApiPublicDebtsIdRoute._addFileChildren(ApiPublicDebtsIdRouteChildren)
+
+interface ApiPublicDebtsRouteChildren {
+  ApiPublicDebtsIdRoute: typeof ApiPublicDebtsIdRouteWithChildren
+  ApiPublicDebtsCatalogRoute: typeof ApiPublicDebtsCatalogRoute
+}
+
+const ApiPublicDebtsRouteChildren: ApiPublicDebtsRouteChildren = {
+  ApiPublicDebtsIdRoute: ApiPublicDebtsIdRouteWithChildren,
+  ApiPublicDebtsCatalogRoute: ApiPublicDebtsCatalogRoute,
+}
+
+const ApiPublicDebtsRouteWithChildren = ApiPublicDebtsRoute._addFileChildren(
+  ApiPublicDebtsRouteChildren,
+)
+
+interface ApiPublicObligationsRouteChildren {
+  ApiPublicObligationsIdRoute: typeof ApiPublicObligationsIdRoute
+  ApiPublicObligationsReportRoute: typeof ApiPublicObligationsReportRoute
+}
+
+const ApiPublicObligationsRouteChildren: ApiPublicObligationsRouteChildren = {
+  ApiPublicObligationsIdRoute: ApiPublicObligationsIdRoute,
+  ApiPublicObligationsReportRoute: ApiPublicObligationsReportRoute,
+}
+
+const ApiPublicObligationsRouteWithChildren =
+  ApiPublicObligationsRoute._addFileChildren(ApiPublicObligationsRouteChildren)
 
 interface ApiPublicCashierProductsRouteChildren {
   ApiPublicCashierProductsIdRoute: typeof ApiPublicCashierProductsIdRoute
@@ -531,7 +779,9 @@ const rootRouteChildren: RootRouteChildren = {
   CashierRoute: CashierRoute,
   CigaretteWarehouseRoute: CigaretteWarehouseRoute,
   DailyRoute: DailyRoute,
+  DebtsRoute: DebtsRoute,
   MonthlyRoute: MonthlyRoute,
+  ObligationsRoute: ObligationsRoute,
   PriceHistoryRoute: PriceHistoryRoute,
   ProductsRoute: ProductsRoute,
   ProfitsRoute: ProfitsRoute,
@@ -542,6 +792,8 @@ const rootRouteChildren: RootRouteChildren = {
   SalesTrackingRoute: SalesTrackingRoute,
   TaqseematRoute: TaqseematRoute,
   WeeklyRoute: WeeklyRoute,
+  ApiPublicDebtsRoute: ApiPublicDebtsRouteWithChildren,
+  ApiPublicObligationsRoute: ApiPublicObligationsRouteWithChildren,
   ApiPublicCashierProductsRoute: ApiPublicCashierProductsRouteWithChildren,
   ApiPublicCashierReportRoute: ApiPublicCashierReportRoute,
   ApiPublicCashierScanRoute: ApiPublicCashierScanRoute,

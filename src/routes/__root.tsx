@@ -132,6 +132,11 @@ function InventoryRealtimeSync() {
       "taqseemat_withdrawals",
       "profit_withdrawals",
       "profit_expenses",
+      "obligations",
+      "debts",
+      "debt_item_catalog",
+      "debt_items",
+      "debt_payments",
     ];
     let channel = supabase.channel("inventory-pages-sync");
     for (const table of tables) {

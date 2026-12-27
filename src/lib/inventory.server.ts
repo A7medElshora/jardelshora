@@ -3,6 +3,26 @@ import { z } from "zod";
 import type { Database, Json } from "@/integrations/supabase/types";
 
 type InventoryFunctions = {
+  inventory_add_debt_item: {
+    Args: {
+      p_debt_id: string;
+      p_entry_date: string;
+      p_item_name: string;
+      p_note: string | null;
+      p_quantity: number;
+      p_unit_price: number;
+    };
+    inventory_add_debt_payment: {
+      Args: {
+        p_amount: number;
+        p_debt_id: string;
+        p_note: string | null;
+        p_payment_date: string;
+      };
+      Returns: Json;
+    };
+    Returns: Json;
+  };
   inventory_add_purchase: {
     Args: {
       p_product_id: string;
